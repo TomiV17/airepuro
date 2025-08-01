@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  </head>
+  <body class="bg-gray-100 p-6">
+    <main class="max-w-6xl mx-auto bg-white p-8 rounded shadow grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Datos de facturación -->
+      <section>
+        <h2 class="text-2xl font-bold mb-6">Detalles de facturación</h2>
+        <form id="checkout-form" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <input required name="nombre" placeholder="Nombre" class="p-2 border rounded" />
+            <input required name="apellido" placeholder="Apellido" class="p-2 border rounded" />
+          </div>
+          <input name="empresa" placeholder="Empresa (opcional)" class="w-full p-2 border rounded" />
+          <input required name="direccion" placeholder="Dirección" class="w-full p-2 border rounded" />
+          <input name="apartamento" placeholder="Apartamento (opcional)" class="w-full p-2 border rounded" />
+          <div class="grid grid-cols-3 gap-4">
+            <input required name="codigo_postal" placeholder="CP" class="p-2 border rounded" />
+            <input required name="ciudad" placeholder="Ciudad" class="p-2 border rounded" />
+            <input required name="provincia" placeholder="Provincia" class="p-2 border rounded" />
+          </div>
+          <input required name="telefono" placeholder="Teléfono" class="w-full p-2 border rounded" />
+          <input required name="email" type="email" placeholder="Email" class="w-full p-2 border rounded" />
+        </form>
+      </section>
+
+      <!-- Pedido y pago -->
+      <section>
+        <h2 class="text-2xl font-bold mb-6">Tu pedido</h2>
+        <div class="bg-gray-50 p-6 rounded shadow space-y-4">
+          <ul id="summary-items" class="divide-y divide-gray-200"></ul>
+          <div class="flex justify-between font-bold text-xl pt-4 border-t border-gray-300">
+            <span>Total</span>
+            <span id="summary-total">$0.00</span>
+          </div>
+
+          <div class="bg-yellow-100 p-4 rounded text-sm text-gray-700">
+            <p class="mb-2 font-semibold">Transferencia bancaria directa</p>
+            <p>Al finalizar el pedido, recibirás los datos bancarios para realizar la transferencia.</p>
+          </div>
+
+          <button
+            id="finalizar-pedido"
+            class="w-full bg-green-600 text-white py-3 rounded hover:bg-green-700 transition"
+          >
+            REALIZAR EL PEDIDO
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- JavaScript -->
+    <script>
+      function renderCheckoutCart() {
+        const cart = JSON.parse(localStorage.getItem("cart")) || [];
+        const list = document.getElementById("summary-items");
+        const totalSpan = document.getElementById("summary-total");
+        let total = 0;
+    
+        list.innerHTML = "";
+        cart.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "flex justify-between py-2";
+          li.innerHTML = `<span>${item.nombre} × ${item.cantidad}</span><span>$${item.precio * item.cantidad}</span>`;
+          list.appendChild(li);
+          total += item.precio * item.cantidad;
+        });
+    
+        totalSpan.textContent = `$${total.toFixed(2)}`;
+      }
+    
+      renderCheckoutCart();
+    
+      document.getElementById("finalizar-pedido").addEventListener("click", async () => {
+        const form = document.getElementById("checkout-form");
+        const productos = JSON.parse(localStorage.getItem("cart")) || [];
+    
+        if (productos.length === 0) {
+          return alert("Tu carrito está vacío.");
+        }
+    
+        const formData = new FormData(form);
+        const datos = Object.fromEntries(formData.entries());
+    
+        // Calculamos el total
+        const total = productos.reduce(
+          (acc, item) => acc + item.precio * item.cantidad,
+          0
+        );
+    
+        try {
+          const res = await fetch("/.netlify/functions/send-order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...datos, productos, total }),
+          });
+    
+          const json = await res.json();
+    
+          if (json.success) {
+            alert("Pedido realizado con éxito. Revisa tu correo.");
+            localStorage.removeItem("cart");
+          } else {
+            alert("Hubo un error al enviar tu pedido.");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Error al conectar con el servidor.");
+        }
+      });
+    </script>
+    
+  </body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aire Puro - Tienda</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-gray-800">
+
+    <header class="fixed top-0 left-0 w-full bg-white shadow-md z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+          <!-- Logo + Nombre -->
+          <a href="index.html" class="flex items-center">
+            <img src="img/logo.png" alt="Aire Puro Logo" class="h-10 w-auto" />
+          </a>
+      
+          <!-- Menú desktop -->
+          <nav class="hidden md:flex space-x-10 text-gray-700 font-semibold">
+            <a href="index.html" class="hover:text-green-600 transition duration-300">Inicio</a>
+            <a href="tienda.html" class="hover:text-green-600 transition duration-300">Tienda</a>
+          </nav>
+      
+          <!-- Carrito -->
+          <button id="open-cart" class="relative text-gray-700 hover:text-green-600 transition duration-300 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4" />
+              <circle cx="7" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+            </svg>
+            <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-1 rounded-full">0</span>
+          </button>
+      
+          <!-- Menú móvil -->
+          <a href="tienda.html" class="md:hidden text-green-700 font-semibold ml-4">Tienda</a>
+        </div>
+      </header>
+      
+      <!-- Spacer para que contenido no quede tapado -->
+      <div class="h-20"></div>
+      
+
+  <main class="p-4 max-w-5xl mx-auto">
+    <h2 class="text-2xl font-semibold mb-4">Nuestros Productos</h2>
+    <div class="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-2">
+      <!-- Producto 1 -->
+      <div class="border rounded p-4 flex flex-col justify-between">
+        <img src="img/flores.webp" alt="Flores Blancas" class="w-full h-90 object-cover rounded mb-4" />
+        <h3 class="text-lg font-semibold">Flores Blancas</h3>
+        <p class="mt-2 mb-4 text-sm text-gray-600">$4.900</p>
+        <button onclick="addToCart('Lavanda Serenidad', 4900)" class="bg-black text-white px-4 py-2 rounded hover:bg-gray-800">
+          Agregar al carrito
+        </button>
+      </div>      
+      <!-- Producto 2 -->
+      <div class="border rounded p-4 flex flex-col justify-between">
+        <img src="img/uva.webp" alt="Uva Floral" class="w-full h-90 object-cover rounded mb-4" />
+        <h3 class="text-lg font-semibold">Uva Floral</h3>
+        <p class="mt-2 mb-4 text-sm text-gray-600">$4.900</p>
+        <button onclick="addToCart('Uva Floral', 4900)" class="bg-black text-white px-4 py-2 rounded hover:bg-gray-800">Agregar al carrito</button>
+      </div>
+      <!-- Producto 3 -->
+      <div class="border rounded p-4 flex flex-col justify-between">
+        <img src="img/limon.webp" alt="Limon Mediterraneo" class="w-full h-90 object-cover rounded mb-4" />
+        <h3 class="text-lg font-semibold">Limon Mediterraneo</h3>
+        <p class="mt-2 mb-4 text-sm text-gray-600">$4.900</p>
+        <button onclick="addToCart('Limon Mediterraneo', 4900)" class="bg-black text-white px-4 py-2 rounded hover:bg-gray-800">Agregar al carrito</button>
+      </div>
+        <!-- Producto 4 -->
+      <div class="border rounded p-4 flex flex-col justify-between">
+        <img src="img/damasco.png" alt="Damasco" class="w-full h-90 object-cover rounded mb-4" />
+        <h3 class="text-lg font-semibold">Damasco</h3>
+        <p class="mt-2 mb-4 text-sm text-gray-600">$4.900</p>
+        <button onclick="addToCart('Damasco', 4900)" class="bg-black text-white px-4 py-2 rounded hover:bg-gray-800">Agregar al carrito</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal del carrito -->
+  <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-6 rounded w-full max-w-md relative">
+      <button onclick="closeCart()" class="absolute top-2 right-4 text-gray-500 hover:text-black text-xl">×</button>
+      <h3 class="text-xl font-bold mb-4">Tu carrito</h3>
+      <ul id="cart-items" class="mb-4"></ul>
+      <p class="font-semibold mb-4">Total: $<span id="cart-total">0</span></p>
+      <a href="checkout.html" class="block bg-black text-white text-center py-2 rounded hover:bg-gray-800">Finalizar compra</a>
+    </div>
+  </div>
+  
+
+  <script>
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  
+    function addToCart(nombre, precio) {
+      const index = cart.findIndex(item => item.nombre === nombre);
+      if (index !== -1) {
+        cart[index].cantidad += 1;
+      } else {
+        cart.push({ nombre, precio, cantidad: 1 });
+      }
+      saveCart();
+      updateCart();
+    }
+  
+    function saveCart() {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+  
+    function updateCart() {
+      const cartCount = cart.reduce((sum, item) => sum + item.cantidad, 0);
+      document.getElementById('cart-count').textContent = cartCount;
+  
+      const cartItems = document.getElementById('cart-items');
+      if (!cartItems) return;
+      cartItems.innerHTML = '';
+      let total = 0;
+  
+      cart.forEach((item, index) => {
+        total += item.precio * item.cantidad;
+        const li = document.createElement('li');
+        li.className = 'flex justify-between items-center mb-2';
+        li.innerHTML = `
+          <div class="flex items-center gap-2">
+            <button onclick="changeQty(${index}, -1)" class="px-2 bg-gray-200 rounded">-</button>
+            <span>${item.nombre} × ${item.cantidad}</span>
+            <button onclick="changeQty(${index}, 1)" class="px-2 bg-gray-200 rounded">+</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span>$${item.precio * item.cantidad}</span>
+            <button onclick="removeItem(${index})" class="text-red-500 text-sm">✕</button>
+          </div>
+        `;
+        cartItems.appendChild(li);
+      });
+  
+      const totalEl = document.getElementById('cart-total');
+      if (totalEl) totalEl.textContent = total;
+    }
+  
+    function changeQty(index, delta) {
+      cart[index].cantidad += delta;
+      if (cart[index].cantidad < 1) {
+        cart.splice(index, 1);
+      }
+      saveCart();
+      updateCart();
+    }
+  
+    function removeItem(index) {
+      cart.splice(index, 1);
+      saveCart();
+      updateCart();
+    }
+  
+    function closeCart() {
+      document.getElementById('cart-modal').classList.add('hidden');
+    }
+  
+    document.getElementById('open-cart').addEventListener('click', () => {
+      document.getElementById('cart-modal').classList.remove('hidden');
+      updateCart();
+    });
+  
+    window.addEventListener('DOMContentLoaded', updateCart);
+  </script>
+
+<footer class="bg-gray-100 text-gray-600 py-8 mt-16 border-t">
+    <div class="max-w-7xl mx-auto px-6 text-center text-sm">
+      <p>© 2025 Aire Puro. Todos los derechos reservados.</p>
+      <p class="mt-2">
+        <a href="mailto:contacto@airepuro.com" class="hover:text-green-600">contacto@airepuro.com</a> |
+        <a href="https://wa.me/5493510000000" target="_blank" class="hover:text-green-600">WhatsApp</a>
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>
