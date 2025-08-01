@@ -11,8 +11,8 @@ export default async function handler(req, res) {
     const data = req.body;
 
     await resend.emails.send({
-      from: 'Aire Puro <noreply@airepuro.com>',
-      to: 'tucorreo@ejemplo.com',
+      from: 'Aire Puro <tomasvvillalba@gmail.com>',
+      to: 'quiercuando@gmail.com',
       subject: 'Nuevo pedido desde Aire Puro',
       html: `<pre>${JSON.stringify(data, null, 2)}</pre>`,
     });
